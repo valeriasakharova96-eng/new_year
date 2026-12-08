@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#EAF6F3">
+<title>Новогодние идеи для школы — интерактив</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ ПАЛИТРА ============ */
+:root{
+  --g-a:#0C816C;        /* зеленовато-бирюзовый, зелёный край градиента */
+  --g-b:#0B7C88;        /* бирюзовый, синий край градиента */
+  --line:#0C7F7A;       /* обводка карточки = цвет строчки */
+  --deep:#0A6F68;
+  --ink:#17211F;        /* почти чёрный текст карточек */
+  --flake:#17A56F;      /* зелёные снежинки на белом */
+  --paper:#FFFFFF;
+}
+
+/* ============ СТРАНИЦА (фон вокруг интерактива) ============ */
+.ny-page{
+  margin:0;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  font-family:"Golos Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(640px 420px at 88% -6%, rgba(23,179,150,.16), transparent 62%),
+    radial-gradient(720px 520px at -12% 104%, rgba(15,163,173,.14), transparent 62%),
+    linear-gradient(163deg,#F5FBF9 0%,#EAF6F3 48%,#E4F2F4 100%);
+  background-attachment:fixed;
+}
+/* лёгкое зерно на фоне */
+.ny-page::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.amb{position:absolute;color:#1AA06F;animation:ambDrift var(--dur,150s) ease-in-out infinite}
+@keyframes ambDrift{
+  0%  {transform:rotate(var(--r0,0deg)) translateY(0)}
+  50% {transform:rotate(calc(var(--r0,0deg) + 180deg)) translateY(22px)}
+  100%{transform:rotate(calc(var(--r0,0deg) + 360deg)) translateY(0)}
+}
+
+.stage{
+  position:relative;z-index:1;
+  min-height:100vh;min-height:100dvh;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px 12px;
+}
+
+/* ============ ВИДЖЕТ: ширина ≤780, высота ~1000 ============ */
+.ny-widget{
+  --widget-h:1000px;
+  position:relative;
+  width:min(780px,100%);
+  height:min(var(--widget-h),calc(100vh - 40px));
+  height:min(var(--widget-h),calc(100dvh - 40px));
+  display:flex;flex-direction:column;
+}
+.ny-widget,.ny-widget *{box-sizing:border-box}
+.ny-widget ::selection{background:#0FA19B;color:#fff}
+
+/* прокручиваемая область */
+.ny-scroll{
+  flex:1;min-height:0;
+  display:flex;flex-direction:column;
+  overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;
+  padding:10px 12px 30px 12px;
+  scrollbar-gutter:stable;
+  scrollbar-width:thin;
+  scrollbar-color:#0E948D rgba(12,127,122,.08);
+}
+.ny-scroll::-webkit-scrollbar{width:10px}
+.ny-scroll::-webkit-scrollbar-track{background:rgba(12,127,122,.08);border-radius:99px;margin:6px 0}
+.ny-scroll::-webkit-scrollbar-thumb{
+  background-image:linear-gradient(180deg,#12A48B,#0C8794);
+  border-radius:99px;border:2px solid rgba(244,251,249,0);background-clip:padding-box;
+}
+.ny-scroll::-webkit-scrollbar-thumb:hover{background-image:linear-gradient(180deg,#0E9480,#0A7683)}
+.ny-scroll::-webkit-scrollbar-thumb:active{background-image:linear-gradient(180deg,#0B816E,#086672)}
+
+.ny-list{
+  list-style:none;margin:auto 0;padding:0;width:100%;
+  display:flex;flex-direction:column;gap:12px;
+}
+
+/* ============ СТРОЧКА / КАРТОЧКА ============ */
+.ny-item{
+  position:relative;
+  background:var(--paper);
+  border:2px solid var(--line);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 3px 14px rgba(9,105,100,.14);
+  transition:box-shadow .35s ease,transform .35s ease;
+  animation:nyRise .55s cubic-bezier(.22,.9,.3,1) backwards;
+  animation-delay:calc(120ms + var(--i,0)*75ms);
+}
+@keyframes nyRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.ny-item:hover{box-shadow:0 8px 20px rgba(9,105,100,.22)}
+.ny-item:not(.open):hover{transform:translateY(-2px)}
+.ny-item.open{box-shadow:0 14px 34px rgba(9,105,100,.20)}
+
+.ny-h{margin:0;font-size:inherit}
+
+/* шапка-строчка: бирюзовый градиент, белый текст */
+.ny-head{
+  position:relative;
+  display:flex;align-items:center;gap:12px;
+  width:100%;padding:15px 16px 17px;
+  border:0;cursor:pointer;text-align:left;color:#fff;
+  font-family:"Comfortaa","Golos Text",system-ui,sans-serif;
+  font-weight:600;
+  font-size:clamp(15px,2vw + 7.5px,17px);
+  line-height:1.4;letter-spacing:.01em;
+  background-image:linear-gradient(115deg,var(--g-a) 0%,var(--g-b) 52%,var(--g-a) 100%);
+  background-size:220% 100%;background-position:0% 0;
+  transition:background-position .6s ease;
+  overflow:hidden;
+  user-select:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+.ny-head:hover,.ny-item.open .ny-head{background-position:96% 0}
+.ny-head:active{filter:brightness(.97)}
+.ny-head:focus-visible{outline:2px solid rgba(255,255,255,.95);outline-offset:-5px;border-radius:14px}
+
+.ttl{position:relative;z-index:2;flex:1;text-wrap:balance}
+
+/* стрелочка вниз */
+.chev{
+  position:relative;z-index:2;flex:none;
+  display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);
+  transition:background .3s,border-color .3s,color .3s;
+}
+.chev svg{width:17px;height:17px;display:block;transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+.ny-head:hover .chev svg{transform:translateY(2px)}
+.ny-item.open .chev{background:#fff;border-color:#fff;color:var(--deep)}
+.ny-item.open .chev svg,
+.ny-item.open .ny-head:hover .chev svg{transform:rotate(180deg)}
+
+/* снежинки: одна форма, разные размеры и наклоны */
+.flake{
+  position:absolute;z-index:0;
+  color:#fff;opacity:var(--o,.5);
+  transform:rotate(var(--r0,0deg));
+  pointer-events:none;transition:opacity .35s ease;
+}
+.flake.spin{animation:flakeSpin var(--dur,60s) linear infinite}
+@keyframes flakeSpin{from{transform:rotate(var(--r0,0deg))}to{transform:rotate(calc(var(--r0,0deg) + 360deg))}}
+.ny-head:hover .flake{opacity:calc(var(--o,.5)*1.25)}
+.ny-content .flake{color:var(--flake)}
+
+/* снежный «сугроб» на нижней кромке шапки при раскрытии */
+.ny-head::after{
+  content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:12px;
+  background-image:radial-gradient(circle at 12px 15px,#fff 10px,rgba(255,255,255,0) 10.7px);
+  background-size:24px 12px;background-repeat:repeat-x;
+  background-position:var(--dx,0px) bottom;
+  opacity:0;transition:opacity .4s ease .08s;pointer-events:none;
+}
+.ny-item.open .ny-head::after{opacity:1}
+
+/* выплывающее тело карточки: белый фон, чёрный текст */
+.ny-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.33,.1,.2,1)}
+.ny-item.open .ny-body{grid-template-rows:1fr}
+.ny-clip{min-height:0;overflow:hidden}
+.ny-content{
+  position:relative;background:var(--paper);
+  padding:18px 20px 20px;
+  opacity:0;transform:translateY(-8px);
+  transition:opacity .22s ease,transform .26s ease;
+}
+.ny-item.open .ny-content{
+  opacity:1;transform:none;
+  transition:opacity .45s ease .14s,transform .45s cubic-bezier(.22,.9,.3,1) .14s;
+}
+.ny-content p{position:relative;z-index:2;margin:0;font-size:16px;line-height:1.7;color:var(--ink)}
+.ny-content p+p{margin-top:10px}
+
+/* мягкие затемнения у краёв прокрутки */
+.fade{position:absolute;left:2px;right:14px;height:36px;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.fade-t{top:0;background:linear-gradient(180deg,#EFF8F6 12%,rgba(239,248,246,0))}
+.fade-b{bottom:0;background:linear-gradient(0deg,#EDF6F5 12%,rgba(237,246,245,0))}
+.fade.show{opacity:1}
+
+/* снежные искры при раскрытии */
+.spark{position:absolute;z-index:3;border-radius:50%;background:#fff;pointer-events:none;box-shadow:0 0 8px rgba(255,255,255,.95)}
+
+/* ============ АДАПТИВ ============ */
+@media (max-width:520px){
+  .stage{padding:12px 8px}
+  .ny-widget{height:min(var(--widget-h),calc(100vh - 24px));height:min(var(--widget-h),calc(100dvh - 24px))}
+  .ny-scroll{padding:6px 6px 24px 6px}
+  .ny-head{padding:13px 12px 15px;gap:10px}
+  .chev{width:29px;height:29px}
+  .ny-content{padding:15px 15px 17px}
+  .ny-content p{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ny-widget *,.ny-widget *::before,.ny-widget *::after,.amb{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important;
+  }
+}
+</style>
+</head>
+<body class="ny-page">
+
+<!-- одна классическая снежинка: шесть лучей с веточками, собирается из одного луча -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <path id="nyArm" d="M12 12V2.6M12 6.2 9.5 4.3M12 6.2l2.5-1.9M12 9.4l-1.9-1.5M12 9.4l1.9-1.5"/>
+    <symbol id="snow" viewBox="0 0 24 24">
+      <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#nyArm"/>
+        <use href="#nyArm" transform="rotate(60 12 12)"/>
+        <use href="#nyArm" transform="rotate(120 12 12)"/>
+        <use href="#nyArm" transform="rotate(180 12 12)"/>
+        <use href="#nyArm" transform="rotate(240 12 12)"/>
+        <use href="#nyArm" transform="rotate(300 12 12)"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="ambient" aria-hidden="true"></div>
+
+<main class="stage">
+  <section class="ny-widget" aria-label="Новогодние идеи для школы">
+    <div class="ny-scroll" id="nyScroll">
+      <ol class="ny-list" id="nyList">
+
+        <li class="ny-item" style="--i:0">
+          <h2 class="ny-h">
+            <button class="ny-head" type="button" id="nyHead1" aria-expanded="false" aria-controls="nyBody1">
+              <span class="ttl">Битва новогодних окон</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </h2>
+          <div class="ny-body" id="nyBody1" role="region" aria-labelledby="nyHead1">
+            <div class="ny-clip">
+              <div class="ny-content">
+                <p>Каждый класс украшает окна в своем кабинете, а жюри из ученического актива и учителей ИЗО и труда (технологии) выбирает победителей в разных номинациях</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="ny-item" style="--i:1">
+          <h2 class="ny-h">
+            <button class="ny-head" type="button" id="nyHead2" aria-expanded="false" aria-controls="nyBody2">
+              <span class="ttl">Выставка-конкурс елочных игрушек своими руками</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </h2>
+          <div class="ny-body" id="nyBody2" role="region" aria-labelledby="nyHead2">
+            <div class="ny-clip">
+              <div class="ny-content">
+                <p>Заранее предложите участникам конкурса смастерить елочную игрушку из подручных материалов.</p>
+                <p>Затем соберите работы и устройте выставку в холле. Возле работ расположите ящик для голосования или устройте онлайн-опрос</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="ny-item" style="--i:2">
+          <h2 class="ny-h">
+            <button class="ny-head" type="button" id="nyHead3" aria-expanded="false" aria-controls="nyBody3">
+              <span class="ttl">Конкурс новогодних открыток и плакатов</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </h2>
+          <div class="ny-body" id="nyBody3" role="region" aria-labelledby="nyHead3">
+            <div class="ny-clip">
+              <div class="ny-content">
+                <p>Чтобы привлечь как можно больше участников, сделайте два направления – индивидуальное и коллективное.</p>
+                <p>В индивидуальном порядке школьники могут делать небольшие открытки, а коллективно – плакаты на ватмане. Можно сделать также конкурс цифровых открыток, которые сделаны с помощью графического планшета или компьютера</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="ny-item" style="--i:3">
+          <h2 class="ny-h">
+            <button class="ny-head" type="button" id="nyHead4" aria-expanded="false" aria-controls="nyBody4">
+              <span class="ttl">Конкурс «Альтернативная елка»</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </h2>
+          <div class="ny-body" id="nyBody4" role="region" aria-labelledby="nyHead4">
+            <div class="ny-clip">
+              <div class="ny-content">
+                <p>Классы мастерят елку из необычных материалов: книг, пластиковых стаканчиков, мишуры, фотографий или картона</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="ny-item" style="--i:4">
+          <h2 class="ny-h">
+            <button class="ny-head" type="button" id="nyHead5" aria-expanded="false" aria-controls="nyBody5">
+              <span class="ttl">Новогодняя почта</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </h2>
+          <div class="ny-body" id="nyBody5" role="region" aria-labelledby="nyHead5">
+            <div class="ny-clip">
+              <div class="ny-content">
+                <p>Установите в холле яркий почтовый ящик, куда любой ученик или учитель может опустить подписанную открытку, а волонтеры из числа учеников разнесут корреспонденцию по кабинетам</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="ny-item" style="--i:5">
+          <h2 class="ny-h">
+            <button class="ny-head" type="button" id="nyHead6" aria-expanded="false" aria-controls="nyBody6">
+              <span class="ttl">Тематический дресс-код день</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </h2>
+          <div class="ny-body" id="nyBody6" role="region" aria-labelledby="nyHead6">
+            <div class="ny-clip">
+              <div class="ny-content">
+                <p>Выберите день, когда школьники и учителя придут в едином стиле. Например, «День в новогодних свитерах», «День красного цвета», «День карнавальных ободков и новогодних колпачков»</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+        <li class="ny-item" style="--i:6">
+          <h2 class="ny-h">
+            <button class="ny-head" type="button" id="nyHead7" aria-expanded="false" aria-controls="nyBody7">
+              <span class="ttl">Новогоднее радио и музыкальные перемены</span>
+              <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </button>
+          </h2>
+          <div class="ny-body" id="nyBody7" role="region" aria-labelledby="nyHead7">
+            <div class="ny-clip">
+              <div class="ny-content">
+                <p>На переменах по школьной трансляции звучат праздничные песни, поздравления от классов и новогодние викторины</p>
+              </div>
+            </div>
+          </div>
+        </li>
+
+      </ol>
+    </div>
+    <div class="fade fade-t" aria-hidden="true"></div>
+    <div class="fade fade-b" aria-hidden="true"></div>
+  </section>
+</main>
+
+<noscript>
+  <style>
+    .ny-body{grid-template-rows:1fr}
+    .ny-content{opacity:1;transform:none}
+    .ny-head::after{opacity:1}
+    .chev{display:none}
+  </style>
+</noscript>
+
+<script>
+(function(){
+  "use strict";
+  var RM = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var sc = document.getElementById("nyScroll");
+  var list = document.getElementById("nyList");
+  var items = Array.prototype.slice.call(list.querySelectorAll(".ny-item"));
+  var fadeT = document.querySelector(".fade-t");
+  var fadeB = document.querySelector(".fade-b");
+  var NS = "http://www.w3.org/2000/svg";
+
+  /* детерминированный генератор: у каждой карточки свой «узор», стабильный между загрузками */
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* форма у всех одна (#snow), различаются размер, наклон, позиция и яркость */
+  function makeFlake(rnd, o){
+    var s = document.createElementNS(NS, "svg");
+    s.setAttribute("viewBox", "0 0 24 24");
+    s.setAttribute("aria-hidden", "true");
+    s.classList.add("flake");
+    var u = document.createElementNS(NS, "use");
+    u.setAttribute("href", "#snow");
+    s.appendChild(u);
+    var size = o.min + rnd() * (o.max - o.min);
+    s.style.width = size.toFixed(1) + "px";
+    s.style.height = size.toFixed(1) + "px";
+    s.style.left = (o.x0 + rnd() * o.xw).toFixed(2) + "%";
+    s.style.top = (o.y0 + rnd() * o.yh).toFixed(2) + "%";
+    s.style.setProperty("--r0", Math.floor(rnd() * 360) + "deg");
+    s.style.setProperty("--o", (o.o0 + rnd() * o.ow).toFixed(3));
+    if (o.spin && rnd() < 0.55){
+      s.classList.add("spin");
+      s.style.setProperty("--dur", (45 + rnd() * 70).toFixed(1) + "s");
+      s.style.animationDelay = (-rnd() * 60).toFixed(1) + "s";
+    }
+    return s;
+  }
+
+  /* снежинки на строчке: только в свободных зонах, никогда поверх текста и стрелки */
+  function layoutHeadFlakes(head, idx){
+    var old = head.querySelectorAll(".flake");
+    for (var i = 0; i < old.length; i++) old[i].remove();
+
+    var hr = head.getBoundingClientRect();
+    if (hr.width < 60 || hr.height < 24) return;
+
+    /* реальные прямоугольники строк текста (не вся flex-область) */
+    var blocks = [];
+    var rg = document.createRange();
+    rg.selectNodeContents(head.querySelector(".ttl"));
+    var tr = rg.getClientRects();
+    for (var i = 0; i < tr.length; i++){
+      if (tr[i].width > 1 && tr[i].height > 1){
+        blocks.push({x: tr[i].left - hr.left, y: tr[i].top - hr.top, w: tr[i].width, h: tr[i].height});
+      }
+    }
+    var cr = head.querySelector(".chev").getBoundingClientRect();
+    blocks.push({x: cr.left - hr.left, y: cr.top - hr.top, w: cr.width, h: cr.height});
+
+    var pad = 3;
+    var rnd = mulberry32(7000 + idx * 97);
+    var placed = [];
+
+    for (var f = 0; f < 4; f++){
+      for (var t = 0; t < 60; t++){
+        var size = 13 + rnd() * 21;
+        var maxX = hr.width - size - 4, maxY = hr.height - size - 4;
+        if (maxX < 4 || maxY < 2) break;
+        var x = 2 + rnd() * maxX, y = 2 + rnd() * maxY;
+        var all = blocks.concat(placed);
+        var hit = false;
+        for (var b = 0; b < all.length; b++){
+          var r = all[b];
+          if (x < r.x + r.w + pad && x + size > r.x - pad && y < r.y + r.h + pad && y + size > r.y - pad){ hit = true; break; }
+        }
+        if (!hit){
+          var s = document.createElementNS(NS, "svg");
+          s.setAttribute("viewBox", "0 0 24 24");
+          s.setAttribute("aria-hidden", "true");
+          s.classList.add("flake");
+          var u = document.createElementNS(NS, "use");
+          u.setAttribute("href", "#snow");
+          s.appendChild(u);
+          s.style.width = size.toFixed(1) + "px";
+          s.style.height = size.toFixed(1) + "px";
+          s.style.left = x.toFixed(1) + "px";
+          s.style.top = y.toFixed(1) + "px";
+          s.style.setProperty("--r0", Math.floor(rnd() * 360) + "deg");
+          s.style.setProperty("--o", (0.42 + rnd() * 0.26).toFixed(3));
+          if (rnd() < 0.55){
+            s.classList.add("spin");
+            s.style.setProperty("--dur", (45 + rnd() * 70).toFixed(1) + "s");
+            s.style.animationDelay = (-rnd() * 60).toFixed(1) + "s";
+          }
+          head.appendChild(s);
+          placed.push({x: x, y: y, w: size, h: size});
+          break;
+        }
+      }
+    }
+  }
+
+  function layoutAllHeads(){
+    items.forEach(function(it, i){ layoutHeadFlakes(it.querySelector(".ny-head"), i); });
+  }
+
+  /* редкие крупные снежинки на фоне страницы */
+  var amb = document.querySelector(".ambient");
+  var arnd = mulberry32(20261208);
+  var ambPos = [[4,8],[86,4],[70,78],[10,72],[45,40],[92,55]];
+  for (var a = 0; a < 6; a++){
+    var af = makeFlake(arnd, {min:60,max:140,x0:0,xw:0,y0:0,yh:0,o0:.05,ow:.04,spin:false});
+    af.classList.add("amb");
+    af.style.left = ambPos[a][0] + "%";
+    af.style.top = ambPos[a][1] + "%";
+    af.style.setProperty("--dur", (120 + arnd() * 90).toFixed(0) + "s");
+    amb.appendChild(af);
+  }
+
+  /* зелёные снежинки на карточках: прежнее расположение, чуть бледнее */
+  items.forEach(function(item, i){
+    var head = item.querySelector(".ny-head");
+    var body = item.querySelector(".ny-body");
+    var content = item.querySelector(".ny-content");
+    var rnd = mulberry32(1000 + i * 77);
+
+    head.style.setProperty("--dx", Math.floor(rnd() * 24) + "px");
+    /* повторяем прежние抽签 строчных снежинок, чтобы узор карточки не сдвинулся */
+    for (var k = 0; k < 4; k++){
+      rnd(); rnd(); rnd(); rnd(); rnd();
+      if (rnd() < 0.55){ rnd(); rnd(); }
+    }
+    for (var j = 0; j < 5; j++){
+      content.appendChild(makeFlake(rnd, {min:28,max:52,x0:2,xw:88,y0:2,yh:58,o0:.13,ow:.10,spin:false}));
+    }
+
+    body.setAttribute("aria-hidden", "true");
+    if ("inert" in body) body.inert = true;
+
+    head.addEventListener("click", function(e){ toggle(item, head, body, e); });
+  });
+
+  layoutAllHeads();
+
+  function toggle(item, head, body, e){
+    var open = item.classList.toggle("open");
+    head.setAttribute("aria-expanded", String(open));
+    body.setAttribute("aria-hidden", String(!open));
+    if ("inert" in body) body.inert = !open;
+    if (open && !RM.matches) burst(head, e);
+    window.setTimeout(function(){
+      if (open && item.classList.contains("open")) reveal(item);
+      updateFades();
+    }, RM.matches ? 60 : 480);
+  }
+
+  /* мягко показываем раскрывшуюся карточку, если она ушла за край */
+  function reveal(item){
+    var r = item.getBoundingClientRect();
+    var sr = sc.getBoundingClientRect();
+    var pad = 14, dy = 0;
+    if (r.bottom > sr.bottom - pad) dy = r.bottom - sr.bottom + pad + 8;
+    else if (r.top < sr.top + pad) dy = r.top - sr.top - pad - 8;
+    if (Math.abs(dy) > 2) sc.scrollBy({top: dy, behavior: RM.matches ? "auto" : "smooth"});
+  }
+
+  /* короткий снежный всплеск из точки клика */
+  function burst(head, e){
+    if (!Element.prototype.animate) return;
+    if (head.querySelectorAll(".spark").length > 16) return;
+    var hr = head.getBoundingClientRect(), x, y;
+    if (e && e.clientX){
+      x = e.clientX - hr.left; y = e.clientY - hr.top;
+    } else {
+      var c = head.querySelector(".chev").getBoundingClientRect();
+      x = c.left + c.width / 2 - hr.left; y = c.top + c.height / 2 - hr.top;
+    }
+    for (var k = 0; k < 7; k++){
+      var s = document.createElement("span");
+      s.className = "spark";
+      var sz = 3 + Math.random() * 4;
+      s.style.width = sz + "px"; s.style.height = sz + "px";
+      s.style.left = x + "px"; s.style.top = y + "px";
+      head.appendChild(s);
+      var ang = Math.random() * Math.PI * 2, d = 22 + Math.random() * 30;
+      var anim = s.animate([
+        {transform:"translate(-50%,-50%) translate(0,0) scale(1)", opacity:1},
+        {transform:"translate(-50%,-50%) translate(" + (Math.cos(ang)*d).toFixed(1) + "px," + (Math.sin(ang)*d - 6).toFixed(1) + "px) scale(.35)", opacity:0}
+      ], {duration: 480 + Math.random() * 320, easing:"cubic-bezier(.16,.84,.44,1)", fill:"forwards"});
+      anim.onfinish = (function(el){ return function(){ el.remove(); }; })(s);
+    }
+  }
+
+  /* подсказки «есть ещё» у краёв прокрутки */
+  function updateFades(){
+    var max = sc.scrollHeight - sc.clientHeight;
+    fadeT.classList.toggle("show", sc.scrollTop > 6);
+    fadeB.classList.toggle("show", max > 6 && sc.scrollTop < max - 6);
+  }
+  sc.addEventListener("scroll", updateFades, {passive:true});
+
+  var rT;
+  window.addEventListener("resize", function(){
+    updateFades();
+    clearTimeout(rT);
+    rT = setTimeout(layoutAllHeads, 150);
+  });
+  if ("ResizeObserver" in window) new ResizeObserver(updateFades).observe(list);
+  if (document.fonts && document.fonts.ready){
+    document.fonts.ready.then(function(){ layoutAllHeads(); updateFades(); });
+  }
+  updateFades();
+})();
+</script>
+</body>
+</html>
